@@ -190,6 +190,12 @@ details > summary { cursor: pointer; color: var(--muted); font-size: 12px; font-
 
 /* video */
 .vid-box { position: absolute; inset: 0; background: #000; overflow: hidden; }
+/* video live dal Logger */
+.lv-box { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.lv-canvas { width: 100%; height: 100%; display: block; }
+.lv-info { position: absolute; left: 8px; bottom: 8px; font-size: 12px; color: #fff; background: rgba(0,0,0,.55); padding: 2px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.lv-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #ddd; padding: 18px; line-height: 1.45; }
+.lv-msg .btn { margin-top: 10px; }
 .vid-box.zoomed { cursor: grab; } .vid-box.zoomed:active { cursor: grabbing; }
 .vid-box video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
 .vid-tag { position: absolute; left: 8px; top: 8px; font: 600 11px var(--mono); color: #fff; background: rgba(0, 0, 0, .55); padding: 3px 7px; border-radius: 5px; pointer-events: none; }

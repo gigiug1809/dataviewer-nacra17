@@ -36,6 +36,11 @@
     schedule() { if (this.closed) return; const d = Math.min(10000, 500 * Math.pow(2, this.retry++)); setTimeout(() => this.connect(), d); }
     close() { this.closed = true; clearInterval(this.ping); try { this.ws && this.ws.send(new Uint8Array([0xE0, 0])); this.ws && this.ws.close(); } catch (e) { /* già chiuso */ } }
     subscribe(topic, cb) { this.subs.set(topic, cb); if (this.state === 'connected') this.sendSub(topic); }
+    unsubscribe(topic) {
+      if (!this.subs.delete(topic) || this.state !== 'connected') return;
+      const id = this.pid++ & 0xffff;
+      try { this.ws.send(packet(0xA2, [id >> 8, id & 255, ...str(topic)])); } catch (e) { /* in chiusura */ }
+    }
     sendSub(topic) { const id = this.pid++ & 0xffff; this.ws.send(packet(0x82, [id >> 8, id & 255, ...str(topic), 0])); }
     publish(topic, payload, retain = false) {
       if (this.state !== 'connected') return false;

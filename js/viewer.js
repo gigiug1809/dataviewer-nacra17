@@ -398,7 +398,7 @@ const Viewer = {
     this.layoutChanged(); this.requestDraw();
     toast(`${PANEL_TYPES[rec.type].label}: ${Math.round(rec.cfg.size * 100)}%`, 1200);
   },
-  panelTypes() { return Object.entries(PANEL_TYPES).filter(([type]) => !(this.S.live && ['video', 'coverage'].includes(type))); },
+  panelTypes() { return Object.entries(PANEL_TYPES).filter(([type]) => !(this.S.live && ['video', 'coverage'].includes(type)) && !(!this.S.live && type === 'livevideo')); },
   addMenu(anchor) {
     menu(anchor, this.panelTypes().map(([type, d]) => ({ label: `${d.icon}  ${d.label}`, run: () => this.addTypedPanel(type) })));
   },

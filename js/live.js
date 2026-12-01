@@ -34,13 +34,26 @@ class LiveSession extends Session {
   async load() { this.rebuild(); }
 
   /* data = false: solo la sincronizzazione delle dashboard (mentre si compone con i dati simulati) */
+  /* video live dal Logger (pannello "Video live"): ci si iscrive solo finché almeno un pannello lo mostra,
+     così chi non lo guarda non scarica i fotogrammi */
+  videoListen(fn) {
+    (this.videoFns = this.videoFns || new Set()).add(fn); this.videoSub();
+    return () => { this.videoFns.delete(fn); this.videoSub(); };
+  }
+  videoSub() {
+    const want = !!(this.client && this.dataOn && this.videoFns && this.videoFns.size), topic = `n17dv/${this.code}/video`;
+    if (want && !this.videoOn) { this.client.subscribe(topic, (t, p) => { for (const f of this.videoFns) f(p); }); this.videoOn = true; }
+    else if (!want && this.videoOn) { this.client.unsubscribe(topic); this.videoOn = false; }
+  }
   connect({ data = true } = {}) {
     const c = this.client = new MqttClient({ url: this.server.url || LIVE_PUBLIC, username: this.server.username, password: this.server.password });
+    this.dataOn = data; this.videoOn = false;
     c.onstate = (s, d) => { this.conn = s; this.connDetail = d; this.onStatus && this.onStatus(); };
     if (data) {
       c.subscribe(`n17dv/${this.code}/live`, (t, p) => this.ingest(p));
       c.subscribe(`n17dv/${this.code}/status`, (t, p) => { try { this.status = JSON.parse(new TextDecoder().decode(p)); this.status.rx = Date.now(); } catch (e) { /* messaggio non valido */ } this.onStatus && this.onStatus(); });
     }
+    this.videoSub();
     const unlink = Dash.attach(c, this.code);
     // dashboard cambiata da un altro dispositivo mentre la guardo (e non la sto modificando): la ricarico
     const onDash = () => {
